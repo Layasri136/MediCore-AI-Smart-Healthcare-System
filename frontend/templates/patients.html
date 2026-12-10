@@ -1,0 +1,255 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="patients-page">
+
+    <!-- PAGE HEADER -->
+    <div class="page-heading patients-heading">
+        <div>
+            <span class="patients-eyebrow">MEDICORE AI / MANAGEMENT</span>
+            <h1>Patient Management</h1>
+            <p>Register, monitor and manage patient information.</p>
+        </div>
+        <div class="patients-heading-icon">♙</div>
+    </div>
+
+    <!-- REGISTRATION CARD -->
+    <div class="content-card patients-glass-card">
+
+        <div class="patients-card-heading">
+            <div class="patients-heading-icon small">♙</div>
+            <div>
+                <h2>Register New Patient</h2>
+                <p>Add a new patient to the hospital database</p>
+            </div>
+        </div>
+
+        {% if message %}
+        <p class="{% if success %}success-message{% else %}error-message{% endif %}">
+            {{ message }}
+        </p>
+        {% endif %}
+
+        <form method="POST"
+              action="{{ url_for('patients') }}"
+              class="patient-registration-form">
+
+            <div class="form-grid patients-form-grid">
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input name="name" placeholder="Enter patient name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" name="age" min="1" max="120"
+                           placeholder="Enter age" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+                    <select name="gender" required>
+                        <option value="">Select Gender</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input name="phone" placeholder="Enter phone number" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Blood Group</label>
+                    <select name="blood_group">
+                        <option value="">Select Blood Group</option>
+                        <option>A+</option><option>A-</option>
+                        <option>B+</option><option>B-</option>
+                        <option>AB+</option><option>AB-</option>
+                        <option>O+</option><option>O-</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Address</label>
+                    <input name="address" placeholder="Enter address" required>
+                </div>
+
+            </div>
+
+            <div class="patients-form-footer">
+                <span>✦ Patient information is stored securely</span>
+                <button type="submit" class="patients-primary-button">
+                    + Register Patient
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- PATIENT DIRECTORY -->
+    <div class="content-card patients-glass-card directory-card">
+
+        <div class="patients-card-heading directory-heading">
+            <div>
+                <h2>Patient Directory</h2>
+                <p>View and manage registered patient records</p>
+            </div>
+            <span class="directory-label">PATIENT RECORDS</span>
+        </div>
+
+        <!-- SEARCH -->
+        <form method="GET"
+              action="{{ url_for('patients') }}"
+              class="search-form patients-search">
+
+            <div class="form-group">
+                <label>Search Patient</label>
+                <input name="search"
+                       value="{{ search_text }}"
+                       placeholder="Search by ID, name or phone">
+            </div>
+
+            <button type="submit" class="patients-search-button">
+                Search
+            </button>
+
+            <a href="{{ url_for('patients') }}" class="patients-clear-button">
+                Clear Search
+            </a>
+
+        </form>
+
+        <!-- TABLE -->
+        <div class="table-container patients-table-container">
+
+            <table class="patients-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Phone</th>
+                        <th>Blood Group</th>
+                        <th>Address</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for patient in patients %}
+
+                    <tr>
+                        <td><span class="patient-id">{{ patient.patient_id }}</span></td>
+                        <td class="patient-name">{{ patient.name }}</td>
+                        <td>{{ patient.age }}</td>
+                        <td>{{ patient.gender }}</td>
+                        <td>{{ patient.phone }}</td>
+                        <td>
+                            <span class="blood-group-badge">
+                                {{ patient.blood_group or 'N/A' }}
+                            </span>
+                        </td>
+                        <td>{{ patient.address }}</td>
+
+                        <td>
+                            <div class="patient-actions">
+
+                                <details class="patient-edit-details">
+                                    <summary class="patient-edit-button">Edit</summary>
+
+                                    <div class="patient-edit-panel">
+
+                                        <h3>Update Patient</h3>
+
+                                        <form method="POST"
+                                              action="{{ url_for('update_patient_route', patient_id=patient.patient_id) }}">
+
+                                            <div class="form-group">
+                                                <label>Name</label>
+                                                <input name="name" value="{{ patient.name }}" required>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label>Age</label>
+                                                <input type="number" name="age"
+                                                       min="1" max="120"
+                                                       value="{{ patient.age }}" required>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label>Gender</label>
+                                                <select name="gender" required>
+                                                    <option value="Male" {% if patient.gender == 'Male' %}selected{% endif %}>Male</option>
+                                                    <option value="Female" {% if patient.gender == 'Female' %}selected{% endif %}>Female</option>
+                                                    <option value="Other" {% if patient.gender == 'Other' %}selected{% endif %}>Other</option>
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label>Phone</label>
+                                                <input name="phone" value="{{ patient.phone }}" required>
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label>Blood Group</label>
+                                                <input name="blood_group"
+                                                       value="{{ patient.blood_group or '' }}">
+                                            </div>
+
+                                            <div class="form-group">
+                                                <label>Address</label>
+                                                <input name="address" value="{{ patient.address }}" required>
+                                            </div>
+
+                                            <button type="submit" class="patients-primary-button">
+                                                Save Changes
+                                            </button>
+
+                                        </form>
+                                    </div>
+                                </details>
+
+                                <form method="POST"
+                                      action="{{ url_for('delete_patient_route', patient_id=patient.patient_id) }}"
+                                      onsubmit="return confirm('Delete this patient?');">
+
+                                    <button type="submit" class="patient-delete-button">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="8" class="patients-empty">
+                            <div class="empty-icon">♧</div>
+                            <strong>No patients found</strong>
+                            <p>Register a patient to see their information here.</p>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+

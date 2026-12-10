@@ -1,0 +1,309 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="appointments-page">
+
+    <div class="page-heading appointments-heading">
+        <div>
+            <span class="appointments-eyebrow">HOSPITAL OPERATIONS</span>
+            <h1>Appointment Management</h1>
+            <p>Schedule, search and manage hospital appointments.</p>
+        </div>
+        <div class="appointments-heading-icon">📅</div>
+    </div>
+
+    {% if message %}
+    <div class="appointments-message {% if success %}message-success{% else %}message-error{% endif %}">
+        <span>{{ message }}</span>
+    </div>
+    {% endif %}
+
+    <!-- SCHEDULE APPOINTMENT -->
+    <section class="content-card appointments-card">
+
+        <div class="appointments-section-title">
+            <div>
+                <span class="appointments-label">NEW BOOKING</span>
+                <h2>Schedule New Appointment</h2>
+                <p>Enter the patient and appointment details below.</p>
+            </div>
+            <div class="appointments-section-icon">＋</div>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('appointments') }}"
+              class="appointments-form">
+
+            <div class="appointments-form-grid">
+
+                <div class="form-group">
+                    <label>Patient</label>
+                    <select name="patient_id" required>
+                        <option value="">Select patient</option>
+                        {% for patient in patients %}
+                        <option value="{{ patient.patient_id }}">
+                            {{ patient.patient_id }} - {{ patient.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Doctor</label>
+                    <select name="doctor_id" required>
+                        <option value="">Select doctor</option>
+                        {% for doctor in doctors %}
+                        <option value="{{ doctor.doctor_id }}">
+                            {{ doctor.name }} - {{ doctor.specialization }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Appointment Date</label>
+                    <input type="date" name="appointment_date" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Appointment Time</label>
+                    <input type="time" name="appointment_time" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select name="priority" required>
+                        <option value="Normal">Normal</option>
+                        <option value="Emergency">Emergency</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Reason</label>
+                    <input type="text" name="reason"
+                           placeholder="Enter appointment reason" required>
+                </div>
+
+            </div>
+
+            <div class="appointments-form-footer">
+                <span>All fields are required.</span>
+                <button type="submit" class="appointments-primary-btn">
+                    <span>＋</span> Schedule Appointment
+                </button>
+            </div>
+
+        </form>
+    </section>
+
+    <!-- APPOINTMENT DIRECTORY -->
+    <section class="content-card appointments-card">
+
+        <div class="appointments-section-title directory-heading">
+            <div>
+                <span class="appointments-label">RECORDS</span>
+                <h2>Appointment Directory</h2>
+                <p>View and manage scheduled hospital appointments.</p>
+            </div>
+            <div class="appointments-section-icon">▤</div>
+        </div>
+
+        <!-- SEARCH -->
+        <form method="GET"
+              action="{{ url_for('appointments') }}"
+              class="appointments-search">
+
+            <div class="form-group">
+                <label>Search Appointments</label>
+                <input type="text" name="search"
+                       value="{{ search_text|default('') }}"
+                       placeholder="Search by ID, patient, doctor or date">
+            </div>
+
+            <button type="submit" class="appointments-search-btn">
+                Search
+            </button>
+
+            <a href="{{ url_for('appointments') }}"
+               class="appointments-clear-btn">Clear</a>
+
+        </form>
+
+        <div class="appointments-table-wrapper">
+            <table class="appointments-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Priority</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for appointment in appointments %}
+                    <tr>
+
+                        <td>
+                            <span class="appointment-id">
+                                #{{ appointment.appointment_id }}
+                            </span>
+                        </td>
+
+                        <td>{{ appointment.patient_name }}</td>
+                        <td>{{ appointment.doctor_name }}</td>
+                        <td>{{ appointment.appointment_date }}</td>
+                        <td>{{ appointment.appointment_time }}</td>
+
+                        <td>
+                            <span class="appointment-priority
+                                {% if appointment.priority == 'Emergency' %}
+                                    priority-emergency
+                                {% else %}
+                                    priority-normal
+                                {% endif %}">
+                                {{ appointment.priority }}
+                            </span>
+                        </td>
+
+                        <td>{{ appointment.reason }}</td>
+
+                        <td>
+                            <span class="appointment-status
+                                {% if appointment.status == 'Scheduled' %}
+                                    status-scheduled
+                                {% elif appointment.status == 'Completed' %}
+                                    status-completed
+                                {% else %}
+                                    status-progress
+                                {% endif %}">
+                                {{ appointment.status }}
+                            </span>
+                        </td>
+
+                        <td class="appointment-actions">
+
+                            {% if appointment.status == 'Scheduled' %}
+
+                            <details class="appointment-edit">
+                                <summary>Edit</summary>
+
+                                <div class="appointment-edit-panel">
+                                    <h3>Edit Appointment</h3>
+
+                                    <form method="POST"
+                                          action="{{ url_for('update_appointment_route', appointment_id=appointment.appointment_id) }}">
+
+                                        <div class="form-group">
+                                            <label>Patient</label>
+                                            <select name="patient_id" required>
+                                                {% for patient in patients %}
+                                                <option value="{{ patient.patient_id }}"
+                                                    {% if patient.patient_id|string == appointment.patient_id|string %}selected{% endif %}>
+                                                    {{ patient.name }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Doctor</label>
+                                            <select name="doctor_id" required>
+                                                {% for doctor in doctors %}
+                                                <option value="{{ doctor.doctor_id }}"
+                                                    {% if doctor.doctor_id|string == appointment.doctor_id|string %}selected{% endif %}>
+                                                    {{ doctor.name }}
+                                                </option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Date</label>
+                                            <input type="date" name="appointment_date"
+                                                   value="{{ appointment.appointment_date }}" required>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Time</label>
+                                            <input type="time" name="appointment_time"
+                                                   value="{{ appointment.appointment_time }}" required>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Priority</label>
+                                            <select name="priority">
+                                                <option value="Normal"
+                                                    {% if appointment.priority == 'Normal' %}selected{% endif %}>
+                                                    Normal
+                                                </option>
+                                                <option value="Emergency"
+                                                    {% if appointment.priority == 'Emergency' %}selected{% endif %}>
+                                                    Emergency
+                                                </option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label>Reason</label>
+                                            <input type="text" name="reason"
+                                                   value="{{ appointment.reason }}" required>
+                                        </div>
+
+                                        <button type="submit"
+                                                class="appointments-primary-btn">
+                                            Save Changes
+                                        </button>
+
+                                    </form>
+                                </div>
+                            </details>
+
+                            <form method="POST"
+                                  action="{{ url_for('delete_appointment_route', appointment_id=appointment.appointment_id) }}"
+                                  onsubmit="return confirm('Delete this appointment?');">
+
+                                <button type="submit"
+                                        class="appointments-delete-btn">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                            {% else %}
+                            <span class="appointment-locked">Not editable</span>
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="appointments-empty">
+                            <div class="appointments-empty-icon">📅</div>
+                            <strong>No appointments found</strong>
+                            <p>Appointments will appear here after scheduling.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}
+

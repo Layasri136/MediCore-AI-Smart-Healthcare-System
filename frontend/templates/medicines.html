@@ -1,0 +1,148 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-heading">
+    <h1>Medicine Inventory</h1>
+    <p>Manage medicine stock, expiry dates and suppliers.</p>
+</div>
+
+{% if message %}
+<p class="{% if success %}success-message{% else %}error-message{% endif %}">
+    {{ message }}
+</p>
+{% endif %}
+
+<div class="content-card">
+    <h2>Add Medicine</h2>
+
+    <form method="POST" action="{{ url_for('medicines') }}">
+
+        <div class="form-group">
+            <label>Medicine Name</label>
+            <input name="name" placeholder="Medicine name" required>
+        </div>
+
+        <div class="form-group">
+            <label>Category</label>
+            <input name="category" placeholder="Category">
+        </div>
+
+        <div class="form-group">
+            <label>Quantity</label>
+            <input type="number" name="quantity" min="0" required>
+        </div>
+
+        <div class="form-group">
+            <label>Price (₹)</label>
+            <input type="number" name="price"
+                   min="0" step="0.01" required>
+        </div>
+
+        <div class="form-group">
+            <label>Expiry Date</label>
+            <input type="date" name="expiry_date">
+        </div>
+
+        <div class="form-group">
+            <label>Supplier</label>
+            <input name="supplier" placeholder="Supplier name">
+        </div>
+
+        <button type="submit">Add Medicine</button>
+    </form>
+</div>
+
+<div class="content-card">
+    <h2>Medicine Stock</h2>
+
+    <form method="GET" action="{{ url_for('medicines') }}">
+        <div class="form-group">
+            <label>Search Medicine</label>
+            <input name="search" value="{{ search }}"
+                   placeholder="Search name or category">
+        </div>
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Medicine</th>
+                    <th>Category</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Expiry</th>
+                    <th>Supplier</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in medicines %}
+                <tr>
+                    <td>{{ item.medicine_id }}</td>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.category or '-' }}</td>
+                    <td>
+                        {{ item.quantity }}
+                        {% if item.quantity <= 10 %}
+                            <span class="stock-warning">Low Stock</span>
+                        {% endif %}
+                    </td>
+                    <td>₹{{ "%.2f"|format(item.price) }}</td>
+                    <td>{{ item.expiry_date or '-' }}</td>
+                    <td>{{ item.supplier or '-' }}</td>
+                    <td>
+                        <details>
+                            <summary>Edit</summary>
+
+                            <form method="POST"
+                                  action="{{ url_for('update_medicine_route', medicine_id=item.medicine_id) }}"
+                                  class="edit-form">
+
+                                <label>Name</label>
+                                <input name="name" value="{{ item.name }}" required>
+
+                                <label>Category</label>
+                                <input name="category" value="{{ item.category or '' }}">
+
+                                <label>Quantity</label>
+                                <input type="number" name="quantity"
+                                       min="0" value="{{ item.quantity }}" required>
+
+                                <label>Price</label>
+                                <input type="number" name="price"
+                                       min="0" step="0.01"
+                                       value="{{ item.price }}" required>
+
+                                <label>Expiry Date</label>
+                                <input type="date" name="expiry_date"
+                                       value="{{ item.expiry_date or '' }}">
+
+                                <label>Supplier</label>
+                                <input name="supplier"
+                                       value="{{ item.supplier or '' }}">
+
+                                <button type="submit">Save Changes</button>
+                            </form>
+                        </details>
+
+                        <form method="POST"
+                              action="{{ url_for('delete_medicine_route', medicine_id=item.medicine_id) }}"
+                              onsubmit="return confirm('Delete this medicine?');">
+                            <button type="submit" class="danger-button">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8">No medicines found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

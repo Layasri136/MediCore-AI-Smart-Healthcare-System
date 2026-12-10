@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-heading">
+    <h1>Treatment Management</h1>
+    <p>Monitor patient treatments and completion progress.</p>
+</div>
+
+{% if message %}
+<p class="{% if success %}success-message{% else %}error-message{% endif %}">
+    {{ message }}
+</p>
+{% endif %}
+
+<div class="content-card">
+    <h2>Add New Treatment</h2>
+
+    <form method="POST" action="{{ url_for('treatments') }}">
+
+        <div class="form-group">
+            <label>Patient</label>
+            <select name="patient_id" required>
+                <option value="">Select patient</option>
+                {% for patient in patients %}
+                <option value="{{ patient.patient_id }}">
+                    {{ patient.patient_id }} - {{ patient.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Doctor Name</label>
+            <input name="doctor" placeholder="Enter doctor name">
+        </div>
+
+        <div class="form-group full-width">
+            <label>Treatment Description</label>
+            <textarea name="treatment" required
+                      placeholder="Enter treatment details"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select name="status">
+                <option>Pending</option>
+                <option>In Progress</option>
+                <option>Completed</option>
+            </select>
+        </div>
+
+        <button type="submit">Add Treatment</button>
+    </form>
+</div>
+
+<div class="content-card">
+    <h2>Treatment Records</h2>
+
+    <form method="GET" action="{{ url_for('treatments') }}">
+        <div class="form-group">
+            <label>Filter by status</label>
+            <select name="status">
+                <option value="All" {% if selected_status == 'All' %}selected{% endif %}>All</option>
+                <option value="Pending" {% if selected_status == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="In Progress" {% if selected_status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Completed" {% if selected_status == 'Completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <button type="submit">Apply Filter</button>
+    </form>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Treatment</th>
+                    <th>Doctor</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Completed</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in treatments %}
+                <tr>
+                    <td>{{ item.treatment_id }}</td>
+                    <td>{{ item.patient_name }}</td>
+                    <td>{{ item.treatment }}</td>
+                    <td>{{ item.doctor or '-' }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>{{ item.created_at }}</td>
+                    <td>{{ item.completed_at or '-' }}</td>
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('update_treatment_route', treatment_id=item.treatment_id) }}"
+                              class="inline-form">
+                            <select name="status" aria-label="Update treatment status">
+                                <option value="Pending">Pending</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                            <button type="submit">Update</button>
+                        </form>
+
+                        <form method="POST"
+                              action="{{ url_for('delete_treatment_route', treatment_id=item.treatment_id) }}"
+                              class="inline-form"
+                              onsubmit="return confirm('Delete this treatment?');">
+                            <button type="submit" class="danger-button">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8">No treatments found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

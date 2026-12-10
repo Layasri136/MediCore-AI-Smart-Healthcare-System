@@ -1,0 +1,94 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-heading">
+    <h1>Doctor Availability</h1>
+    <p>Manage doctor working days and available time slots.</p>
+</div>
+
+{% if message %}
+<p class="{% if success %}success-message{% else %}error-message{% endif %}">
+    {{ message }}
+</p>
+{% endif %}
+
+<div class="content-card">
+    <h2>Add Availability</h2>
+
+    <form method="POST" action="{{ url_for('availability') }}">
+
+        <div class="form-group">
+            <label>Doctor</label>
+            <select name="doctor_id" required>
+                <option value="">Select doctor</option>
+                {% for doctor in doctors %}
+                <option value="{{ doctor.doctor_id }}">
+                    {{ doctor.name }} - {{ doctor.specialization }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Available Date</label>
+            <input type="date" name="available_date" required>
+        </div>
+
+        <div class="form-group">
+            <label>Start Time</label>
+            <input type="time" name="start_time" required>
+        </div>
+
+        <div class="form-group">
+            <label>End Time</label>
+            <input type="time" name="end_time" required>
+        </div>
+
+        <button type="submit">Save Availability</button>
+    </form>
+</div>
+
+<div class="content-card">
+    <h2>Doctor Schedule</h2>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Doctor</th>
+                    <th>Day</th>
+                    <th>Date</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in availability_records %}
+                <tr>
+                    <td>{{ item.availability_id }}</td>
+                    <td>{{ item.doctor_name }}</td>
+                    <td>{{ item.day_of_week }}</td>
+                    <td>{{ item.available_date }}</td>
+                    <td>{{ item.start_time }}</td>
+                    <td>{{ item.end_time }}</td>
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for('delete_availability_route', availability_id=item.availability_id) }}"
+                              onsubmit="return confirm('Delete this availability?');">
+                            <button type="submit" class="danger-button">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">No availability records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

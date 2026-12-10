@@ -1,0 +1,65 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-heading">
+    <h1>Patient Queue</h1>
+    <p>Manage waiting patients and service priority.</p>
+</div>
+
+{% if message %}
+<p class="{% if success %}success-message{% else %}error-message{% endif %}">
+    {{ message }}
+</p>
+{% endif %}
+
+<div class="content-card">
+    <h2>Queue Controls</h2>
+
+    <div class="queue-actions">
+        <form method="POST" action="{{ url_for('process_queue') }}">
+            <button type="submit">Process Next Patient</button>
+        </form>
+
+        <form method="POST" action="{{ url_for('complete_queue') }}">
+            <button type="submit">Complete Current Patient</button>
+        </form>
+    </div>
+</div>
+
+<div class="content-card">
+    <h2>Patient Queue Directory</h2>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Queue ID</th>
+                    <th>Patient ID</th>
+                    <th>Patient Name</th>
+                    <th>Appointment ID</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in queue %}
+                <tr>
+                    <td>{{ item.queue_id }}</td>
+                    <td>{{ item.patient_id }}</td>
+                    <td>{{ item.patient_name }}</td>
+                    <td>{{ item.appointment_id or '-' }}</td>
+                    <td>{{ item.priority }}</td>
+                    <td>{{ item.queue_status }}</td>
+                    <td>{{ item.created_at }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7">No queue entries found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

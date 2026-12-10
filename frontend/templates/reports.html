@@ -1,0 +1,189 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Patient Reports</h1>
+    <p>Comprehensive patient history and medical report generation</p>
+</div>
+
+<div class="content-card">
+    <h2>Select Patient</h2>
+
+    <p class="report-subtitle">
+        Choose a registered patient to generate their consolidated report.
+    </p>
+
+    <form method="GET" action="{{ url_for('reports') }}"
+          class="report-selector">
+
+        <div class="form-group">
+            <label>Patient</label>
+
+            <select name="patient_id" required>
+                <option value="">Select Patient</option>
+
+                {% for patient in patients %}
+                <option value="{{ patient.patient_id }}"
+                    {% if selected_id|string == patient.patient_id|string %}
+                        selected
+                    {% endif %}>
+                    {{ patient.patient_id }} - {{ patient.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit">Generate Report</button>
+    </form>
+</div>
+
+{% if report %}
+
+<div class="content-card report-section">
+
+    <h2>Patient Information</h2>
+
+    <div class="patient-summary-grid">
+
+        {% for key, label in [
+            ("patient_id", "Patient ID"),
+            ("name", "Patient Name"),
+            ("age", "Age"),
+            ("gender", "Gender"),
+            ("phone", "Phone Number"),
+            ("blood_group", "Blood Group"),
+            ("address", "Address")
+        ] %}
+
+        <div class="patient-detail">
+            <small>{{ label }}</small>
+            <strong>{{ report.patient.get(key) or "-" }}</strong>
+        </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+{% set sections = [
+    ("appointments", "Appointment History",
+     ["appointment_id", "doctor_name", "appointment_date",
+      "appointment_time", "reason", "status"]),
+
+    ("medical_records", "Medical Records",
+     ["record_id", "diagnosis", "prescription", "notes", "record_date"]),
+
+    ("visits", "Patient Visit History",
+     ["visit_id", "condition_name", "visit_date", "notes"]),
+
+    ("treatments", "Treatment History",
+     ["treatment_id", "treatment", "doctor",
+      "status", "created_at", "completed_at"])
+] %}
+
+{% for section, heading, columns in sections %}
+
+<div class="content-card report-section">
+
+    <h2>{{ heading }}</h2>
+
+    {% if report.get(section) %}
+
+    <div class="report-table-wrapper">
+
+        <table class="report-table">
+
+            <thead>
+                <tr>
+                    {% for column in columns %}
+                    <th>{{ column.replace("_", " ").title() }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in report[section] %}
+                <tr>
+                    {% for column in columns %}
+                    <td>
+                        {% if column == "status" %}
+                            <span class="status-label
+                                {% if item.get(column) == 'Completed' %}
+                                    status-completed
+                                {% elif item.get(column) == 'Pending' %}
+                                    status-pending
+                                {% elif item.get(column) == 'In Progress' %}
+                                    status-progress
+                                {% endif %}">
+                                {{ item.get(column) or "-" }}
+                            </span>
+                        {% else %}
+                            {{ item.get(column) or "-" }}
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <p class="report-empty">
+        No information available for this section.
+    </p>
+
+    {% endif %}
+
+</div>
+
+{% endfor %}
+
+<div class="content-card">
+
+    <h2>Download Patient Report</h2>
+
+    <p class="report-subtitle">
+        Export the consolidated patient report in your preferred format.
+    </p>
+
+    <div class="report-actions">
+
+        <a class="pdf"
+           href="{{ url_for('export_report', format='pdf', patient_id=selected_id) }}">
+            Download PDF
+        </a>
+
+        <a class="json"
+           href="{{ url_for('export_report', format='json', patient_id=selected_id) }}">
+            Download JSON
+        </a>
+
+        <a class="csv"
+           href="{{ url_for('export_report', format='csv', patient_id=selected_id) }}">
+            Download CSV
+        </a>
+
+        <a class="txt"
+           href="{{ url_for('export_report', format='txt', patient_id=selected_id) }}">
+            Download TXT
+        </a>
+
+        <a class="bin"
+           href="{{ url_for('export_report', format='bin', patient_id=selected_id) }}">
+            Download Binary
+        </a>
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+

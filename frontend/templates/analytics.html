@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Analytics Overview</h1>
+    <p>Hospital performance and activity statistics</p>
+</div>
+
+<div class="stats-grid">
+
+    {% for label, value in [
+        ("Total Patients", data.stats.total_patients),
+        ("Total Doctors", data.stats.total_doctors),
+        ("Appointments", data.stats.total_appointments),
+        ("Patient Visits", data.stats.total_visits),
+        ("Treatments", data.stats.total_treatments),
+        ("Pending Treatments", data.stats.pending_treatments),
+        ("Completed Treatments", data.stats.completed_treatments),
+        ("Medicines", data.stats.total_medicines),
+        ("Low Stock Items", data.stats.low_stock)
+    ] %}
+
+    <div class="stat-card">
+        <h3>{{ label }}</h3>
+        <h2>{{ value }}</h2>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<div class="content-card">
+    <h2>Appointment Status</h2>
+
+    {% for item in data.appointment_stats %}
+        <p>
+            <strong>{{ item.status }}</strong>
+            — {{ item.total }}
+        </p>
+    {% else %}
+        <p>No appointment data available.</p>
+    {% endfor %}
+</div>
+
+<div class="content-card">
+    <h2>Treatment Status</h2>
+
+    {% for item in data.treatment_stats %}
+        <p>
+            <strong>{{ item.status }}</strong>
+            — {{ item.total }}
+        </p>
+    {% else %}
+        <p>No treatment data available.</p>
+    {% endfor %}
+</div>
+
+<div class="content-card">
+    <h2>Most Common Conditions</h2>
+
+    {% for item in data.common_conditions %}
+        <p>
+            {{ item.condition_name }}
+            <strong>({{ item.total }} visits)</strong>
+        </p>
+    {% else %}
+        <p>No patient visit data available.</p>
+    {% endfor %}
+</div>
+
+<div class="content-card">
+    <h2>Low Stock Medicines</h2>
+
+    {% for item in data.low_stock_medicines %}
+        <p>
+            {{ item.name }}
+            <strong> — {{ item.quantity }} remaining</strong>
+        </p>
+    {% else %}
+        <p>No low-stock medicines.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediCore AI - Smart Healthcare</title>
+
+    <!-- APPLY SAVED THEME BEFORE PAGE LOAD -->
+    <script>
+        (function () {
+            const theme = localStorage.getItem("medicore-theme") || "light";
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <aside class="sidebar">
+
+            <div class="brand">
+                <h2>MediCore AI</h2>
+                <p>SMART HEALTHCARE</p>
+            </div>
+
+           
+            
+<nav class="sidebar-menu">
+
+    <a href="{{ url_for('dashboard') }}"
+       class="{% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+
+    <a href="{{ url_for('patients') }}"
+       class="{% if request.endpoint == 'patients' %}active{% endif %}">Patients</a>
+
+    <a href="{{ url_for('doctors') }}"
+       class="{% if request.endpoint == 'doctors' %}active{% endif %}">Doctors</a>
+
+    <a href="{{ url_for('appointments') }}"
+       class="{% if request.endpoint == 'appointments' %}active{% endif %}">Appointments</a>
+
+    <a href="{{ url_for('queue') }}"
+       class="{% if request.endpoint == 'queue' %}active{% endif %}">Patient Queue</a>
+
+    <a href="{{ url_for('medical_records') }}"
+       class="{% if request.endpoint == 'medical_records' %}active{% endif %}">Medical Records</a>
+
+    <a href="{{ url_for('visits') }}"
+       class="{% if request.endpoint == 'visits' %}active{% endif %}">Patient Visits</a>
+
+    <a href="{{ url_for('treatments') }}"
+       class="{% if request.endpoint == 'treatments' %}active{% endif %}">Treatments</a>
+
+    <a href="{{ url_for('availability') }}"
+       class="{% if request.endpoint == 'availability' %}active{% endif %}">Doctor Availability</a>
+
+    <a href="{{ url_for('medicines') }}"
+       class="{% if request.endpoint == 'medicines' %}active{% endif %}">Medicine Inventory</a>
+
+    <a href="{{ url_for('analytics') }}"
+       class="{% if request.endpoint == 'analytics' %}active{% endif %}">Analytics</a>
+
+    <a href="{{ url_for('reports') }}"
+       class="{% if request.endpoint == 'reports' %}active{% endif %}">Patient Reports</a>
+
+    <a href="{{ url_for('health_information') }}"
+       class="{% if request.endpoint == 'health_information' %}active{% endif %}">Health Information</a>
+
+    <a href="{{ url_for('settings') }}"
+       class="{% if request.endpoint == 'settings' %}active{% endif %}">Settings</a>
+
+</nav>
+
+            <div class="sidebar-footer">
+                <p>System Status: Online</p>
+                <small>Version 1.0.0</small>
+            </div>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <h2>Healthcare Management System</h2>
+                <span>Admin Panel</span>
+            </header>
+
+            <section class="page-content">
+
+                {% block content %}
+                {% endblock %}
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
